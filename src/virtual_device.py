@@ -1,4 +1,13 @@
+import logging
+
 from evdev import InputDevice, UInput, list_devices
+
+logger = logging.getLogger("mouse-swipe")
+
+
+class DeviceNotFoundError(Exception):
+    """Raised when a required input device (mouse or keyboard) is missing."""
+
 
 def create_virtual_device():
     mouse, keyboard = None, None
@@ -11,15 +20,17 @@ def create_virtual_device():
 
         try:
             capabilities = input_device.capabilities(verbose=True)
-        except Exception:
+        except OSError as e:
+            logger.debug("Cannot read capabilities of %s: %s", input_device.path, e)
             continue
 
         keys = capabilities.get(("EV_KEY", 1), [])
         rel_axes = capabilities.get(("EV_REL", 2), [])
 
-        if mouse is None and ("BTN_RIGHT", 273) in keys:
-            if ("REL_X", 0) in rel_axes and ("REL_Y", 1) in rel_axes:
-                mouse = input_device
+        if (mouse is None and ("BTN_RIGHT", 273) in keys) and (
+            ("REL_X", 0) in rel_axes and ("REL_Y", 1) in rel_axes
+        ):
+            mouse = input_device
 
         if ("KEY_LEFTMETA", 125) in keys:
             keyboard = input_device
@@ -27,17 +38,18 @@ def create_virtual_device():
         if mouse and keyboard:
             break
 
-    if not(mouse):
-        raise Exception("No mouses found.")
+    if not mouse:
+        raise DeviceNotFoundError("No mouses found.")
 
-    if not(keyboard):
-        raise Exception("No keyboards found.")
+    if not keyboard:
+        raise DeviceNotFoundError("No keyboards found.")
 
     return UInput.from_device(mouse, keyboard, name="mouse-swipe-virtual-device")
+
 
 def remove_virtual_device(virtual_device):
     try:
         if virtual_device:
             virtual_device.close()
-    except Exception:
-        pass
+    except OSError as e:
+        logger.debug("Failed to close virtual device: %s", e)
