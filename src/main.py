@@ -14,7 +14,6 @@ from virtual_device import (
 
 if __name__ == "__main__":
     mouses, tasks = [], []
-    device_paths = set()
 
     logger = logging.getLogger("mouse-swipe")
     logger.addHandler(JournalHandler())

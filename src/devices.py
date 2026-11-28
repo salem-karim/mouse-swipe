@@ -13,7 +13,6 @@ logger = logging.getLogger("mouse-swipe")
 def get_mouses(config_devices: set[str], config_swipe_buttons: list[SwipeButton]):
     logger.info("Searching for mouses..")
 
-    global device_paths
     input_devices = [InputDevice(path) for path in list_devices()]
     device_paths = {d.path for d in input_devices}
     mouses = []
