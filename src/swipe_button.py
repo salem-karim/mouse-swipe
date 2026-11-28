@@ -1,11 +1,18 @@
 class SwipeButton:
-    button = ""
-    swipe_right, swipe_left, swipe_up, swipe_down, click = [], [], [], [], []
-    freeze, scroll, moved = False, False, False
+    def __init__(self, button: str):
+        self.button: str = button
 
-    pressed = 0
-    deltaX, deltaY = 0, 0
-    delta = 0
+        self.freeze: bool = False
+        self.scroll: bool = False
+        self.moved: bool = False
 
-    def __init__(self, button):
-        self.button = button
+        self.swipe_right: list[str] = []
+        self.swipe_left: list[str] = []
+        self.swipe_up: list[str] = []
+        self.swipe_down: list[str] = []
+        self.click: list[str] = []
+
+        self.pressed: int = 0
+        self.deltaX: int = 0
+        self.deltaY: int = 0
+        self.delta: int = 0

@@ -5,11 +5,12 @@ import logging
 from evdev import InputDevice, list_devices
 
 from mouse import Mouse
+from swipe_button import SwipeButton
 
 logger = logging.getLogger("mouse-swipe")
 
 
-def get_mouses(config_devices, config_swipe_buttons):
+def get_mouses(config_devices: set[str], config_swipe_buttons: list[SwipeButton]):
     logger.info("Searching for mouses..")
 
     global device_paths
@@ -53,7 +54,7 @@ def get_mouses(config_devices, config_swipe_buttons):
     return mouses, device_paths
 
 
-def ungrab_mouses(mouses):
+def ungrab_mouses(mouses: list[Mouse]):
     for mouse in mouses:
         try:
             if mouse.input_device:
@@ -62,7 +63,7 @@ def ungrab_mouses(mouses):
             logger.debug("Failed to ungrab %s: %s", mouse.input_device.name, e)
 
 
-async def watch_for_device_changes(device_paths):
+async def watch_for_device_changes(device_paths: set[str]):
     while True:
         await asyncio.sleep(5)
         if set(list_devices()) != device_paths:

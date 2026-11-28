@@ -47,7 +47,7 @@ def create_virtual_device():
     return UInput.from_device(mouse, keyboard, name="mouse-swipe-virtual-device")
 
 
-def remove_virtual_device(virtual_device):
+def remove_virtual_device(virtual_device: UInput):
     try:
         if virtual_device:
             virtual_device.close()
@@ -55,7 +55,7 @@ def remove_virtual_device(virtual_device):
         logger.debug("Failed to close virtual device: %s", e)
 
 
-def emulate_event(type, code, value, virtual_device):
+def emulate_event(type: int, code: int, value: int, virtual_device: UInput):
     virtual_device.write(type, code, value)
     if code == ecodes.REL_WHEEL:
         virtual_device.write(type, ecodes.REL_WHEEL_HI_RES, 120 if value > 0 else -120)
@@ -64,7 +64,7 @@ def emulate_event(type, code, value, virtual_device):
     virtual_device.syn()
 
 
-def emulate_key_press(keys, virtual_device):
+def emulate_key_press(keys: list[str], virtual_device: UInput):
     for key in keys:
         virtual_device.write(ecodes.EV_KEY, ecodes.ecodes[key], 1)
     virtual_device.syn()

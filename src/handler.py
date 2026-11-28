@@ -1,13 +1,20 @@
-from evdev import ecodes
+from collections.abc import AsyncIterator
 
+from evdev import InputEvent, UInput, ecodes
+
+from mouse import Mouse
+from swipe_button import SwipeButton
 from virtual_device import (
     emulate_event,
     emulate_key_press,
 )
 
 
-async def handle_mouse_events(mouse, virtual_device):
-    async for event in mouse.input_device.async_read_loop():
+async def handle_mouse_events(mouse: Mouse, virtual_device: UInput):
+
+    events: AsyncIterator[InputEvent] = mouse.input_device.async_read_loop()
+
+    async for event in events:
         should_forward = True
 
         # By default, REL_WHEEL and REL_WHEEL_HI_RES are sent together in one sync.
@@ -25,13 +32,13 @@ async def handle_mouse_events(mouse, virtual_device):
             for swipe_button in mouse.swipe_buttons:
                 if event.code == get_button_code(swipe_button.button):
                     should_forward = False
-                    handle_swipe_or_click_action(event, swipe_button, virtual_device)
+                    handle_swipe_or_click_action(event, swipe_button, virtual_device, mouse)
 
         if should_forward:
             emulate_event(event.type, event.code, event.value, virtual_device)
 
 
-def get_button_code(button_name):
+def get_button_code(button_name: str):
     """Get button code from button name (e.g., 'BTN_MIDDLE' or 'BTN_280')"""
     if button_name.startswith("BTN_") and button_name[4:].isdigit():
         # Extract numeric code from BTN_XXX format (e.g., BTN_280 -> 280)
@@ -41,7 +48,7 @@ def get_button_code(button_name):
         return ecodes.ecodes[button_name]
 
 
-def emulate_scrolling(event, swipe_button, virtual_device):
+def emulate_scrolling(event: InputEvent, swipe_button: SwipeButton, virtual_device: UInput):
     if event.code == ecodes.REL_X:
         swipe_button.deltaX += event.value
 
@@ -70,7 +77,9 @@ def emulate_scrolling(event, swipe_button, virtual_device):
             )
 
 
-def handle_swipe_or_click_action(event, swipe_button, virtual_device):
+def handle_swipe_or_click_action(
+    event: InputEvent, swipe_button: SwipeButton, virtual_device: UInput, mouse: Mouse
+):
     if not (swipe_button.pressed):
         if not (swipe_button.moved):
             emulate_key_press(swipe_button.click, virtual_device)

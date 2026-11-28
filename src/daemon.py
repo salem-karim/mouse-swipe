@@ -1,14 +1,17 @@
 import asyncio
 import logging
 
+from evdev import UInput
+
 from devices import get_mouses, ungrab_mouses, watch_for_device_changes
 from handler import handle_mouse_events
+from swipe_button import SwipeButton
 
 logger = logging.getLogger("mouse-swipe")
 
 
 class Daemon:
-    def __init__(self, virtual_device, swipe_buttons, devices):
+    def __init__(self, virtual_device: UInput, swipe_buttons: list[SwipeButton], devices: set[str]):
         self.virtual_device = virtual_device
         self.swipe_buttons = swipe_buttons
         self.devices = devices
