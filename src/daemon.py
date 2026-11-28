@@ -33,7 +33,7 @@ class Daemon:
             self.tasks.append(asyncio.create_task(watch_for_device_changes(device_paths)))
             await asyncio.wait(self.tasks, return_when=asyncio.FIRST_COMPLETED)
         except asyncio.CancelledError:
-            pass
+            raise
         except Exception:
             logger.exception("Task failed, restarting..")
         finally:
