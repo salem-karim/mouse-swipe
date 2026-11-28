@@ -20,65 +20,12 @@ async def handle_mouse_events(mouse, virtual_device):
                 if swipe_button.pressed:
                     if swipe_button.freeze:
                         should_forward = False
-
-                    if event.code == ecodes.REL_X:
-                        swipe_button.deltaX += event.value
-
-                        if abs(swipe_button.deltaX) > swipe_button.delta and not (
-                            swipe_button.moved
-                        ):
-                            swipe_button.moved = True
-
-                        if swipe_button.scroll and swipe_button.moved:
-                            emulate_event(
-                                ecodes.EV_REL,
-                                ecodes.REL_HWHEEL,
-                                1 if event.value > 0 else -1,
-                                virtual_device,
-                            )
-                    elif event.code == ecodes.REL_Y:
-                        swipe_button.deltaY += event.value
-
-                        if abs(swipe_button.deltaY) > swipe_button.delta and not (
-                            swipe_button.moved
-                        ):
-                            swipe_button.moved = True
-
-                        if swipe_button.scroll and swipe_button.moved:
-                            emulate_event(
-                                ecodes.EV_REL,
-                                ecodes.REL_WHEEL,
-                                -1 if event.value > 0 else 1,
-                                virtual_device,
-                            )
+                    emulate_scrolling(event, swipe_button, virtual_device)
         elif event.type == ecodes.EV_KEY:
             for swipe_button in mouse.swipe_buttons:
                 if event.code == get_button_code(swipe_button.button):
                     should_forward = False
-                    swipe_button.pressed = event.value
-
-                    if not (swipe_button.pressed):
-                        if not (swipe_button.moved):
-                            emulate_key_press(swipe_button.click, virtual_device)
-                        elif not (swipe_button.scroll):
-                            if abs(swipe_button.deltaX) > abs(swipe_button.deltaY):
-                                emulate_key_press(
-                                    swipe_button.swipe_right
-                                    if swipe_button.deltaX > 0
-                                    else swipe_button.swipe_left,
-                                    virtual_device,
-                                )
-                            else:
-                                emulate_key_press(
-                                    swipe_button.swipe_down
-                                    if swipe_button.deltaY > 0
-                                    else swipe_button.swipe_up,
-                                    virtual_device,
-                                )
-
-                        swipe_button.deltaX = 0
-                        swipe_button.deltaY = 0
-                        swipe_button.moved = False
+                    handle_swipe_or_click_action(event, swipe_button, virtual_device)
 
         if should_forward:
             emulate_event(event.type, event.code, event.value, virtual_device)
@@ -92,3 +39,55 @@ def get_button_code(button_name):
     else:
         # Use ecodes mapping for named buttons
         return ecodes.ecodes[button_name]
+
+
+def emulate_scrolling(event, swipe_button, virtual_device):
+    if event.code == ecodes.REL_X:
+        swipe_button.deltaX += event.value
+
+        if abs(swipe_button.deltaX) > swipe_button.delta and not (swipe_button.moved):
+            swipe_button.moved = True
+
+        if swipe_button.scroll and swipe_button.moved:
+            emulate_event(
+                ecodes.EV_REL,
+                ecodes.REL_HWHEEL,
+                1 if event.value > 0 else -1,
+                virtual_device,
+            )
+    elif event.code == ecodes.REL_Y:
+        swipe_button.deltaY += event.value
+
+        if abs(swipe_button.deltaY) > swipe_button.delta and not (swipe_button.moved):
+            swipe_button.moved = True
+
+        if swipe_button.scroll and swipe_button.moved:
+            emulate_event(
+                ecodes.EV_REL,
+                ecodes.REL_WHEEL,
+                -1 if event.value > 0 else 1,
+                virtual_device,
+            )
+
+
+def handle_swipe_or_click_action(event, swipe_button, virtual_device):
+    if not (swipe_button.pressed):
+        if not (swipe_button.moved):
+            emulate_key_press(swipe_button.click, virtual_device)
+        elif not (swipe_button.scroll):
+            if abs(swipe_button.deltaX) > abs(swipe_button.deltaY):
+                emulate_key_press(
+                    swipe_button.swipe_right
+                    if swipe_button.deltaX > 0
+                    else swipe_button.swipe_left,
+                    virtual_device,
+                )
+            else:
+                emulate_key_press(
+                    swipe_button.swipe_down if swipe_button.deltaY > 0 else swipe_button.swipe_up,
+                    virtual_device,
+                )
+
+        swipe_button.deltaX = 0
+        swipe_button.deltaY = 0
+        swipe_button.moved = False
