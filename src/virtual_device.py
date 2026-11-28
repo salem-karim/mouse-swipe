@@ -1,6 +1,6 @@
 import logging
 
-from evdev import InputDevice, UInput, list_devices
+from evdev import InputDevice, UInput, ecodes, list_devices
 
 logger = logging.getLogger("mouse-swipe")
 
@@ -53,3 +53,22 @@ def remove_virtual_device(virtual_device):
             virtual_device.close()
     except OSError as e:
         logger.debug("Failed to close virtual device: %s", e)
+
+
+def emulate_event(type, code, value, virtual_device):
+    virtual_device.write(type, code, value)
+    if code == ecodes.REL_WHEEL:
+        virtual_device.write(type, ecodes.REL_WHEEL_HI_RES, 120 if value > 0 else -120)
+    if code == ecodes.REL_HWHEEL:
+        virtual_device.write(type, ecodes.REL_HWHEEL_HI_RES, 120 if value > 0 else -120)
+    virtual_device.syn()
+
+
+def emulate_key_press(keys, virtual_device):
+    for key in keys:
+        virtual_device.write(ecodes.EV_KEY, ecodes.ecodes[key], 1)
+    virtual_device.syn()
+
+    for key in reversed(keys):
+        virtual_device.write(ecodes.EV_KEY, ecodes.ecodes[key], 0)
+    virtual_device.syn()

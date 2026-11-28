@@ -2,8 +2,6 @@ import configparser
 
 from swipe_button import SwipeButton
 
-DEFAULT_IGNORE_DEVICES = {"mouse-swipe-virtual-device"}
-
 
 def _get_array(string, separator="+"):
     if string:
@@ -14,13 +12,13 @@ def _get_array(string, separator="+"):
 
 def read_config_file():
     swipe_buttons: list[SwipeButton] = []
-    ignore_devices = DEFAULT_IGNORE_DEVICES.copy()
+    devices: set[str] = set()
 
     config = configparser.ConfigParser()
     config.read("/etc/mouse-swipe.conf")
 
     if config.has_section("general"):
-        ignore_devices.update(_get_array(config["general"].get("ignore_devices"), separator=","))
+        devices.update(_get_array(config["general"].get("devices"), separator=","))
 
     for button in config.sections():
         if not (button.startswith("BTN_")):
@@ -40,4 +38,4 @@ def read_config_file():
 
         swipe_buttons.append(swipe_button)
 
-    return swipe_buttons, ignore_devices
+    return swipe_buttons, devices
