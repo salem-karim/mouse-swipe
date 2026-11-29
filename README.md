@@ -18,6 +18,16 @@ git clone https://github.com/tcorreabr/mouse-swipe.git && cd mouse-swipe
 sudo ./install
 ```
 
+### Nix
+
+The flake packages `mouse-swipe` and `mouse-swipe-evtest`. It does not install or
+enable the systemd service or install its system configuration.
+
+```shell
+nix build github:salem-karim/mouse-swipe
+nix profile install github:salem-karim/mouse-swipe
+```
+
 ## Uninstallation:
 
 ```shell
