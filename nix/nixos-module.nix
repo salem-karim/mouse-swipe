@@ -17,7 +17,7 @@ in
     package = lib.mkOption {
       type = lib.types.package;
       default = defaultPackage;
-      defaultText = lib.literalExpression "inputs.mouse-swipe.packages.\${pkgs.system}.default";
+      defaultText = lib.literalExpression "self.packages.\${pkgs.stdenv.hostPlatform.system}.default";
       description = "The mouse-swipe package.";
     };
 
