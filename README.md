@@ -22,6 +22,7 @@ sudo ./install
 
 The flake packages `mouse-swipe` and `mouse-swipe-evtest`. It does not install or
 enable the systemd service or install its system configuration.
+It also exports an overlay that provides the package as `pkgs.mouse-swipe`.
 
 ```shell
 nix build github:salem-karim/mouse-swipe
