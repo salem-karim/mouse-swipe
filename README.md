@@ -20,9 +20,26 @@ sudo ./install
 
 ### Nix
 
-The flake packages `mouse-swipe` and `mouse-swipe-evtest`. It does not install or
-enable the systemd service or install its system configuration.
-It also exports an overlay that provides the package as `pkgs.mouse-swipe`.
+The flake provides the `mouse-swipe` and `mouse-swipe-evtest` packages, a NixOS
+module, and an optional overlay. Add it as an input, import the module, and
+enable the service:
+
+```nix
+inputs.mouse-swipe.url = "github:salem-karim/mouse-swipe";
+```
+
+```nix
+{ inputs, ... }:
+{
+  imports = [ inputs.mouse-swipe.nixosModules.default ];
+  services.mouse-swipe.enable = true;
+}
+```
+
+Pass `inputs` to NixOS modules through `specialArgs`. The module installs the
+repository's default config at `/etc/mouse-swipe.conf`; set
+`services.mouse-swipe.configPath` to use a different file. The optional overlay
+provides the package as `pkgs.mouse-swipe`.
 
 ```shell
 nix build github:salem-karim/mouse-swipe
