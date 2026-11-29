@@ -18,6 +18,30 @@ git clone https://github.com/tcorreabr/mouse-swipe.git && cd mouse-swipe
 sudo ./install
 ```
 
+### Nix
+
+The flake provides the `mouse-swipe` and `mouse-swipe-evtest` packages, a NixOS
+module, and an optional overlay. Add it as an input, import the module, and
+enable the service:
+
+```nix
+inputs.mouse-swipe = {
+  url = "github:salem-karim/mouse-swipe";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+```
+
+```nix
+{ inputs, ... }:
+{
+  imports = [ inputs.mouse-swipe.nixosModules.default ];
+  services.mouse-swipe = {
+    enable = true;
+    configPath = "/home/user/.config/mouse-swipe/mouse-swipe.conf"
+  };
+}
+```
+
 ## Uninstallation:
 
 ```shell
