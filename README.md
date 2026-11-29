@@ -25,25 +25,21 @@ module, and an optional overlay. Add it as an input, import the module, and
 enable the service:
 
 ```nix
-inputs.mouse-swipe.url = "github:salem-karim/mouse-swipe";
+inputs.mouse-swipe = {
+  url = "github:salem-karim/mouse-swipe";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
 ```
 
 ```nix
 { inputs, ... }:
 {
   imports = [ inputs.mouse-swipe.nixosModules.default ];
-  services.mouse-swipe.enable = true;
+  services.mouse-swipe = {
+    enable = true;
+    configPath = "/home/user/.config/mouse-swipe/mouse-swipe.conf"
+  };
 }
-```
-
-Pass `inputs` to NixOS modules through `specialArgs`. The module installs the
-repository's default config at `/etc/mouse-swipe.conf`; set
-`services.mouse-swipe.configPath` to use a different file. The optional overlay
-provides the package as `pkgs.mouse-swipe`.
-
-```shell
-nix build github:salem-karim/mouse-swipe
-nix profile install github:salem-karim/mouse-swipe
 ```
 
 ## Uninstallation:
