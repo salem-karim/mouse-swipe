@@ -13,10 +13,6 @@
       forAllSystems = nixpkgs.lib.genAttrs systems;
     in
     {
-      overlays.default = final: prev: {
-        mouse-swipe = self.packages.${prev.stdenv.hostPlatform.system}.default;
-      };
-
       nixosModules.default = import ./nix/nixos-module.nix { inherit self; };
 
       packages = forAllSystems (
