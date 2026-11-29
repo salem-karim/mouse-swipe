@@ -1,25 +1,31 @@
+from dataclasses import dataclass, field
+
 from evdev import ecodes
 
 
+@dataclass(slots=True, eq=False)
 class SwipeButton:
-    def __init__(self, buttons: frozenset[str]):
-        self.buttons: frozenset[str] = buttons
-        self.codes: frozenset[int] = frozenset(_get_button_code(button) for button in buttons)
+    buttons: frozenset[str]
 
-        self.freeze: bool = False
-        self.scroll: bool = False
-        self.moved: bool = False
+    codes: frozenset[int] = field(init=False)
 
-        self.swipe_right: list[str] = []
-        self.swipe_left: list[str] = []
-        self.swipe_up: list[str] = []
-        self.swipe_down: list[str] = []
-        self.click: list[str] = []
+    freeze: bool = False
+    scroll: bool = False
+    moved: bool = False
 
-        self.pressed: int = 0
-        self.deltaX: int = 0
-        self.deltaY: int = 0
-        self.delta: int = 0
+    swipe_right: list[str] = field(default_factory=list)
+    swipe_left: list[str] = field(default_factory=list)
+    swipe_up: list[str] = field(default_factory=list)
+    swipe_down: list[str] = field(default_factory=list)
+    click: list[str] = field(default_factory=list)
+
+    pressed: int = 0
+    deltaX: int = 0
+    deltaY: int = 0
+    delta: int = 0
+
+    def __post_init__(self):
+        self.codes = frozenset(_get_button_code(button) for button in self.buttons)
 
 
 def _get_button_code(name: str) -> int:

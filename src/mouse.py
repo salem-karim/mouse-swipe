@@ -1,10 +1,12 @@
+from dataclasses import dataclass, field
+
 from evdev import InputDevice
 
 from swipe_button import SwipeButton
 
 
+@dataclass
 class Mouse:
-    def __init__(self, name: str, input_device: InputDevice[str], swipe_buttons: list[SwipeButton]):
-        self.name = name
-        self.input_device = input_device
-        self.swipe_buttons = swipe_buttons
+    name: str
+    input_device: InputDevice
+    swipe_buttons: list[SwipeButton] = field(default_factory=list)
