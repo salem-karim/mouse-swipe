@@ -17,6 +17,7 @@ if __name__ == "__main__":
 
     logger = logging.getLogger("mouse-swipe")
     logger.addHandler(JournalHandler())
+    logger.addHandler(logging.StreamHandler())
     logger.setLevel(logging.INFO)
     virtual_device = None
 
@@ -24,6 +25,9 @@ if __name__ == "__main__":
         virtual_device = create_virtual_device()
         config_swipe_buttons, config_devices = read_config_file()
         daemon = Daemon(virtual_device, config_swipe_buttons, config_devices).run_forever()
+    except ValueError as e:
+        logger.error("%s", e)
+        sys.exit(1)
     except Exception:
         logger.exception("Startup failed")
         sys.exit(1)

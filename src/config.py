@@ -23,8 +23,10 @@ def read_config_file():
     for button in config.sections():
         if not (button.startswith("BTN_")):
             continue
-
-        swipe_button = SwipeButton(button)
+        buttons: frozenset[str] = button.split("+")
+        if len(buttons) > 2:
+            raise ValueError(f"Only 1 or 2 buttons are supported: {button}")
+        swipe_button = SwipeButton(buttons)
         click = _get_array(config[button].get("click"))
         swipe_button.click = click if (len(click) > 0) else [button]
         swipe_button.freeze = config[button].getboolean("freeze", False)
