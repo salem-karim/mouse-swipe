@@ -89,7 +89,7 @@ def handle_button_event(
         # Find a combo containing this button whose buttons are all held.
         combo_btn = None
         for codes, swipe_btn in combos.items():
-            if code in codes and codes <= state.held:
+            if code in codes and codes == state.held:
                 combo_btn = swipe_btn
                 break
 
